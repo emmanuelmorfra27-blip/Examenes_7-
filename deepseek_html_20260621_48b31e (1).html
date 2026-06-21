@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Patología Esofágica y Gastroenterología Clínica - NotebookLM - Quiz Export</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+        :root {
+            --bg: #f6f1e7;
+            --bg-deep: #efe4d6;
+            --ink: #171717;
+            --muted: #5b5b5b;
+            --accent: #d3542c;
+            --accent-light: #ff8f5a;
+            --accent-dark: #b14320;
+            --teal: #1f6f78;
+            --card: #fff7ef;
+            --stroke: #e3d6c5;
+            --shadow: 0 18px 40px rgba(23, 23, 23, 0.12);
+            --radius-sm: 10px;
+            --radius-md: 12px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+            --radius-2xl: 22px;
+            --space-1: 6px;
+            --space-2: 8px;
+            --space-3: 10px;
+            --space-4: 12px;
+            --space-5: 14px;
+            --space-6: 16px;
+            --space-7: 18px;
+            --space-8: 20px;
+            --space-9: 24px;
+            --space-10: 32px;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'IBM Plex Sans', sans-serif;
+            --error: #b54832;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background:
+                radial-gradient(240px 140px at 10% -10%, #ffd2b9 0%, transparent 70%),
+                radial-gradient(220px 160px at 90% 0%, #cfe7e6 0%, transparent 65%),
+                linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+            color: var(--ink);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            padding: var(--space-10) var(--space-8);
+            box-sizing: border-box;
+            background: var(--card);
+            border-radius: var(--radius-2xl);
+            border: 1px solid var(--stroke);
+            box-shadow: var(--shadow);
+        }
+
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .progress-text {
+            color: var(--muted);
+            font-size: 0.9em;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 16px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-correct { color: var(--teal); }
+        .status-wrong { color: var(--error); }
+
+        .question-text {
+            font-family: var(--font-display);
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            background-color: #fff;
+            border: 1px solid var(--stroke);
+            padding: var(--space-4) var(--space-6);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-item:hover:not(.selected) {
+            background-color: var(--card);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px rgba(23, 23, 23, 0.12);
+        }
+
+        .option-item.selected.correct {
+            background-color: rgba(31, 111, 120, 0.12);
+            border-color: var(--teal);
+        }
+
+        .option-item.selected.incorrect {
+            background-color: rgba(181, 72, 50, 0.12);
+            border-color: var(--error);
+        }
+
+        .option-item.revealed-correct {
+            border-color: rgba(31, 111, 120, 0.5);
+            box-shadow: inset 0 0 0 1px rgba(31, 111, 120, 0.16);
+        }
+
+        .option-label {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feedback-state {
+            font-weight: bold;
+            font-size: 0.9em;
+            display: none;
+        }
+
+        .selected .feedback-state {
+            display: block;
+        }
+
+        .revealed-correct .feedback-state {
+            display: block;
+        }
+
+        .correct .feedback-state { color: var(--teal); }
+        .incorrect .feedback-state { color: var(--error); }
+        .revealed-correct .feedback-state { color: var(--teal); }
+
+        .rationale {
+            font-size: 0.95em;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .selected .rationale {
+            display: block;
+        }
+
+        .revealed-correct .rationale {
+            display: block;
+        }
+        .hint-toggle {
+            border: 1px solid var(--stroke);
+            color: var(--muted);
+            cursor: pointer;
+            padding: var(--space-2) var(--space-6);
+            border-radius: var(--radius-md);
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .hint-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px rgba(23, 23, 23, 0.12);
+        }
+
+        .hint-content {
+            margin-top: 32px;
+            padding: var(--space-6);
+            background-color: #fff;
+            border: 1px solid var(--stroke);
+            border-radius: var(--radius-lg);
+            font-size: 0.95em;
+            color: var(--muted);
+            display: none;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .hint-content.active {
+            display: flex;
+        }
+
+        .hint-icon-box {
+            color: var(--accent-dark);
+            font-size: 1.2em;
+            margin-top: -2px;
+        }
+
+        .navigation {
+            margin-top: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            border-radius: var(--radius-md);
+            padding: var(--space-2) var(--space-7);
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-prev {
+            background-color: #fff;
+            color: var(--ink);
+            border-color: var(--stroke);
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px rgba(23, 23, 23, 0.12);
+        }
+
+        .btn-next {
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            color: #fff;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px rgba(23, 23, 23, 0.12);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .results-screen {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .results-title {
+            font-family: var(--font-display);
+            font-size: 2.1em;
+            margin: 0;
+        }
+
+        .results-subtitle {
+            color: var(--muted);
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .result-card {
+            padding: var(--space-6);
+            border-radius: var(--radius-xl);
+            background: #fff;
+            border: 1px solid var(--stroke);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .result-label {
+            color: var(--muted);
+            font-size: 0.95em;
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-family: var(--font-display);
+        }
+
+        .result-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+            color: var(--muted);
+            font-size: 0.95em;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+        }
+
+        .btn-ghost {
+            background-color: transparent;
+            border: 1px solid var(--stroke);
+            color: var(--ink);
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 900px) {
+            .quiz-container {
+                margin: var(--space-8);
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .quiz-container {
+                padding: var(--space-8) var(--space-6);
+            }
+
+            .question-text {
+                font-size: 1.3em;
+            }
+
+            .option-item {
+                padding: var(--space-4);
+            }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                align-items: flex-start;
+            }
+
+            .quiz-container {
+                margin: var(--space-6);
+                padding: var(--space-7) var(--space-5);
+            }
+
+            .progress-container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-3);
+            }
+
+            .navigation {
+                flex-direction: column;
+                align-items: stretch;
+                gap: var(--space-4);
+            }
+
+            .nav-buttons {
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .hint-toggle {
+                justify-content: space-between;
+            }
+
+            .results-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div id="quiz-content">
+            <!-- Dynamic Content -->
+        </div>
+        <div id="results-content" class="hidden"></div>
+
+        <div id="hint-box" class="hint-content">
+            <div class="hint-icon-box">💡</div>
+            <div id="hint-text"></div>
+        </div>
+
+        <div class="navigation">
+            <button id="hint-toggle" class="hint-toggle">
+                <span>Hint</span>
+                <span id="hint-icon-arrow">▼</span>
+            </button>
+            <div class="nav-buttons">
+                <button id="prev-btn" class="btn btn-prev">Previous</button>
+                <button id="next-btn" class="btn btn-next">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [{"answerOptions":[{"isCorrect":false,"rationale":"Se presenta típicamente como dolor torácico y disfagia intermitente segundos después de tragar, sin compromiso de la fase faríngea.","text":"Espasmo esofágico difuso"},{"isCorrect":false,"rationale":"Aunque afecta líquidos y sólidos, la acalasia es un trastorno esofágico distal que no suele provocar tos protectora inmediata al iniciar el trago.","text":"Acalasia primaria"},{"isCorrect":false,"rationale":"Este tipo suele manifestarse segundos después de la deglución con sensación retroesternal, no con tos inmediata al inicio.","text":"Disfagia esofágica motora"},{"isCorrect":true,"rationale":"La dificultad inmediata para iniciar la deglución, acompañada de tos y localización cervical alta, apunta a un problema de transferencia en la fase inicial del proceso.","text":"Disfagia orofaríngea"}],"hint":"Observa el tiempo que tarda en aparecer el síntoma tras el intento de tragar.","question":"Un hombre de 68 años acude a consulta por presentar tos y atragantamiento inmediato al intentar ingerir líquidos. Refiere que siente la comida \"trabada\" en la parte alta del cuello desde el primer intento de deglución. ¿Cuál es la sospecha diagnóstica inicial según la clasificación de la disfagia?"},{"answerOptions":[{"isCorrect":true,"rationale":"La disfagia progresiva de sólidos a líquidos junto con la pérdida de peso y el antecedente de reflujo crónico son banderas rojas clásicas de malignidad.","text":"Adenocarcinoma de esófago"},{"isCorrect":false,"rationale":"La acalasia suele presentar disfagia a sólidos y líquidos desde el inicio, no de forma secuencial progresiva.","text":"Acalasia"},{"isCorrect":false,"rationale":"Aunque es una complicación del reflujo, la pérdida de peso marcada y la progresión rápida obligan a descartar primero un proceso neoplásico.","text":"Estenosis péptica benigna"},{"isCorrect":false,"rationale":"Este anillo causa disfagia intermitente solo a sólidos y no se asocia con pérdida de peso ni progresión a líquidos.","text":"Anillo de Schatzki"}],"hint":"Considera la evolución de la dieta y los síntomas constitucionales.","question":"Una mujer de 45 años con antecedente de pirosis crónica refiere que, en los últimos 3 meses, ha presentado dificultad progresiva para tragar alimentos sólidos, la cual ahora también ocurre con líquidos. Ha perdido 5 kg de peso. ¿Qué diagnóstico debe descartarse prioritariamente?"},{"answerOptions":[{"isCorrect":false,"rationale":"Aunque aumentan en el embarazo, no tienen el efecto miorrelajante directo sobre el EEI que posee la progesterona.","text":"Estrógenos"},{"isCorrect":false,"rationale":"Esta hormona tiene funciones metabólicas y de crecimiento, pero no influye significativamente en la presión del esfínter esofágico.","text":"Somatotropina coriónica"},{"isCorrect":true,"rationale":"Esta hormona induce la relajación del músculo liso, incluyendo el EEI, lo que facilita el reflujo del contenido gástrico hacia el esófago.","text":"Progesterona"},{"isCorrect":false,"rationale":"Su función principal es la contracción uterina y la eyección de leche, no la regulación del tono del músculo liso esofágico.","text":"Oxitocina"}],"hint":"Recuerda qué hormona es conocida por relajar el músculo liso para mantener la gestación.","question":"Durante la evaluación de un paciente con ERGE, usted explica que ciertos factores hormonales pueden disminuir la presión del esfínter esofágico inferior (EEI). ¿Cuál de las siguientes opciones es la responsable de la pirosis frecuente durante el embarazo?"},{"answerOptions":[{"isCorrect":false,"rationale":"La manometría evalúa la motilidad y no es una prueba diagnóstica primaria para la enfermedad por reflujo ácido.","text":"Manometría esofágica de alta resolución"},{"isCorrect":true,"rationale":"En pacientes jóvenes sin signos de alarma, el diagnóstico es clínico y se confirma mediante la respuesta al tratamiento con inhibidores de la bomba de protones.","text":"Prueba terapéutica con IBP por 8 semanas"},{"isCorrect":false,"rationale":"La endoscopia se reserva para pacientes con síntomas de alarma o aquellos que no responden al tratamiento empírico inicial.","text":"Endoscopia digestiva alta inmediata"},{"isCorrect":false,"rationale":"Este estudio se utiliza para confirmar reflujo en casos refractarios o con endoscopia normal, no como primer paso en síntomas típicos.","text":"pHmetría de 24 horas"}],"hint":"En ausencia de señales de peligro, se prefiere un abordaje clínico costo-efectivo.","question":"Un paciente de 30 años presenta pirosis y regurgitación dos veces por semana, sin pérdida de peso, anemia o disfagia. ¿Cuál es la conducta inicial más adecuada según las guías de manejo de ERGE?"},{"answerOptions":[{"isCorrect":false,"rationale":"Es un hallazgo endoscópico benigno común que no tiene relación con la secuencia de Barrett o malignidad.","text":"Acantosis glucogénica"},{"isCorrect":false,"rationale":"Este hallazgo es un signo de regeneración reactiva por inflamación crónica, pero no constituye metaplasia intestinal.","text":"Hiperplasia de células basales"},{"isCorrect":true,"rationale":"La presencia de células caliciformes en el epitelio columnar del esófago distal es el criterio patológico para confirmar la metaplasia de Barrett.","text":"Metaplasia intestinal con células caliciformes"},{"isCorrect":false,"rationale":"Este es un hallazgo de daño mucoso severo por reflujo, pero no implica necesariamente el cambio metaplásico del epitelio.","text":"Esofagitis erosiva grado D"}],"hint":"Busca el tipo de célula específica que no debería estar en el esófago pero sí en el intestino.","question":"En la secuencia de progresión hacia el adenocarcinoma esofágico, ¿cuál es el hallazgo histológico que define estrictamente al Esófago de Barrett?"},{"answerOptions":[{"isCorrect":false,"rationale":"El Grado C implica erosiones confluentes, pero que ocupan menos del 75% de la circunferencia.","text":"Grado C"},{"isCorrect":false,"rationale":"En el Grado B, las erosiones miden más de 5 mm pero no son confluentes entre los pliegues.","text":"Grado B"},{"isCorrect":true,"rationale":"El Grado D se define por erosiones que afectan al menos el 75% de la circunferencia de la mucosa esofágica.","text":"Grado D"},{"isCorrect":false,"rationale":"Aunque es una descripción clínica, no forma parte de la nomenclatura específica de la clasificación de Los Ángeles.","text":"Esofagitis complicada"}],"hint":"El porcentaje de afectación circunferencial es la clave para distinguir los grados más severos.","question":"Según la Clasificación de Los Ángeles para esofagitis erosiva, ¿cómo se clasifica una lesión que presenta erosiones confluentes que ocupan el 80% de la circunferencia esofágica?"},{"answerOptions":[{"isCorrect":false,"rationale":"El control intrínseco de la motilidad depende del sistema entérico; la inervación simpática tiene un papel modulador pero no es la causa de la acalasia.","text":"Simpáticas del ganglio celíaco"},{"isCorrect":false,"rationale":"Si se perdieran estas neuronas, el esfínter estaría hipotónico y no habría contracción basal en el cuerpo esofágico.","text":"Excitatorias (liberadoras de Acetilcolina)"},{"isCorrect":true,"rationale":"La pérdida de estas neuronas impide la relajación del EEI y la coordinación del peristaltismo, dejando predominio de las neuronas excitatorias.","text":"Inhibitorias (liberadoras de NO y VIP)"},{"isCorrect":false,"rationale":"La acalasia es primordialmente un fallo motor intrínseco del plexo de Auerbach, no una pérdida de la aferencia sensorial.","text":"Sensoriales del vago"}],"hint":"Piensa en las sustancias que normalmente relajan el músculo liso.","question":"Un paciente con acalasia confirmada por manometría pregunta por qué su esófago ya no se mueve. Usted explica que la fisiopatología implica la pérdida selectiva de qué tipo de neuronas en el plexo mientérico:"},{"answerOptions":[{"isCorrect":false,"rationale":"Este mecanismo es característico de los ácidos, los cuales limitan su propio daño al formar una barrera de tejido muerto.","text":"Necrosis por coagulación; forma una escara protectora"},{"isCorrect":true,"rationale":"Los álcalis saponifican las grasas y desnaturalizan proteínas, lo que destruye las barreras celulares y permite que el químico penetre hasta la serosa.","text":"Necrosis por licuefacción; permite una penetración profunda"},{"isCorrect":false,"rationale":"La muerte celular por cáusticos es necrótica y violenta por contacto directo, no sigue una vía programada de señales intracelulares.","text":"Apoptosis masiva; por alteración del pH intracelular"},{"isCorrect":false,"rationale":"Aunque hay calor, el daño principal de los cáusticos es químico y celular, no simplemente por temperatura.","text":"Quemadura térmica; por la reacción exotérmica inmediata"}],"hint":"El nombre del mecanismo rima con el estado líquido de los tejidos destruidos por álcalis.","question":"Se recibe a un paciente que ingirió accidentalmente un limpiador de tuberías (álcali fuerte). ¿Cuál es el mecanismo de daño tisular predominante y por qué se considera más peligroso que la ingesta de ácidos?"},{"answerOptions":[{"isCorrect":false,"rationale":"El vómito está contraindicado ante cuerpos extraños por riesgo de aspiración o re-lesión de la mucosa esofágica.","text":"Administración de jarabe de ipecacuana para inducir vómito"},{"isCorrect":true,"rationale":"La batería de botón en esófago es una emergencia verdadera que puede causar perforación transmural en muy poco tiempo por quemadura electroquímica.","text":"Endoscopia urgente en menos de 2 horas"},{"isCorrect":false,"rationale":"La radiografía simple es suficiente para el diagnóstico y el bario solo retrasaría el procedimiento endoscópico necesario.","text":"Realizar esofagograma con bario para localizar el sitio exacto"},{"isCorrect":false,"rationale":"Esperar es peligroso en el esófago debido al riesgo de necrosis licuefactiva rápida; la conducta expectante solo aplica si ya está en estómago y es pequeña.","text":"Observación por 24 horas para esperar el paso natural"}],"hint":"Ciertos objetos discoidales son extremadamente corrosivos en superficies húmedas.","question":"Un niño de 3 años es traído a urgencias tras ser visto jugando con un control remoto. Presenta sialorrea y rechazo a los alimentos. La radiografía de tórax muestra un objeto discoide con signo de \"doble contorno\". ¿Cuál es el manejo inmediato?"},{"answerOptions":[{"isCorrect":false,"rationale":"El espasmo produce dolor y disfagia, pero no se desencadena por vómitos violentos ni provoca signos de aire extraluminal.","text":"Espasmo esofágico difuso"},{"isCorrect":true,"rationale":"La rotura transmural del esófago post-emesis (Boerhaave) se manifiesta con dolor severo y enfisema subcutáneo por la salida de aire al mediastino.","text":"Síndrome de Boerhaave"},{"isCorrect":false,"rationale":"Este síndrome causa hematemesis por un desgarro mucoso no transmural, pero no suele presentar dolor torácico extremo ni enfisema.","text":"Síndrome de Mallory-Weiss"},{"isCorrect":false,"rationale":"Aunque el dolor es similar, la crepitación cervical (aire en tejidos) es un hallazgo específico de rotura de víscera hueca en el tórax.","text":"Infarto agudo al miocardio"}],"hint":"Considera la diferencia entre un desgarro superficial y una rotura completa de la pared.","question":"Un hombre de 50 años presenta dolor torácico súbito y muy intenso tras múltiples episodios de vómitos violentos. A la exploración se detecta crepitación a la palpación en la región del cuello. ¿Cuál es el diagnóstico más probable?"},{"answerOptions":[{"isCorrect":true,"rationale":"El esofagograma define la anatomía del divertículo, mientras que la endoscopia ciega tiene un alto riesgo de perforar el saco diverticular.","text":"Esofagograma con bario; evitar endoscopia inicial"},{"isCorrect":false,"rationale":"La endoscopia es peligrosa como primer paso en esta sospecha debido a que la punta del endoscopio tiende a entrar naturalmente en el divertículo.","text":"Endoscopia digestiva alta; evitar esofagograma"},{"isCorrect":false,"rationale":"Aunque hay disfunción cricofaríngea, la manometría no es el estudio inicial para confirmar la presencia del saco diverticular.","text":"Manometría esofágica; evitar pHmetría"},{"isCorrect":false,"rationale":"La TC puede mostrar la masa, pero el estándar de oro para evaluar la dinámica y forma del Zenker es el tránsito baritado.","text":"TC de cuello; evitar radiografía simple"}],"hint":"Un estudio utiliza contraste para ver la forma, el otro es un tubo que puede perforar una bolsa ciega.","question":"En un paciente con sospecha de Divertículo de Zenker por presentar halitosis, regurgitación de comida no digerida y disfagia alta, ¿cuál es el estudio diagnóstico de elección y qué procedimiento debe evitarse inicialmente?"},{"answerOptions":[{"isCorrect":false,"rationale":"La ablación o resección se reserva para casos con displasia confirmada; el Barrett sin displasia se maneja con vigilancia y control de reflujo.","text":"Debe realizarse ablación inmediata"},{"isCorrect":false,"rationale":"Un intervalo tan largo es insuficiente para monitorizar los cambios metaplásicos que pueden derivar en cáncer.","text":"Cada 10 años"},{"isCorrect":false,"rationale":"Este intervalo es el adecuado para pacientes que ya tienen documentada una displasia de bajo grado.","text":"6 a 12 meses"},{"isCorrect":true,"rationale":"En ausencia de displasia, el riesgo de progresión es bajo, por lo que los intervalos de vigilancia se extienden significativamente.","text":"3 a 5 años"}],"hint":"El riesgo de cáncer sin displasia es de aproximadamente 0.2% - 0.5% anual.","question":"Un paciente con esófago de Barrett confirmado por biopsia no presenta displasia en su último estudio. Según las recomendaciones de vigilancia, ¿en cuánto tiempo debe programarse su próxima endoscopia?"},{"answerOptions":[{"isCorrect":false,"rationale":"La pirosis funcional no tiene un componente muscular espástico primario que responda característicamente a vasodilatadores.","text":"Solo los pacientes con pirosis funcional responden a nitratos"},{"isCorrect":false,"rationale":"Es falso; los nitratos disminuyen la presión del EEI, lo que de hecho puede empeorar el reflujo pero aliviar un espasmo motor.","text":"Los nitratos aumentan la presión del esfínter esofágico inferior"},{"isCorrect":false,"rationale":"Aunque existe el efecto placebo, hay una base fisiológica real: la relajación del músculo liso mediada por óxido nítrico.","text":"Produce un efecto placebo muy potente en el tracto digestivo"},{"isCorrect":true,"rationale":"El espasmo esofágico también responde a nitratos y calcioantagonistas, por lo que la respuesta clínica no diferencia ambas patologías.","text":"Los nitratos relajan el músculo liso tanto vascular como esofágico"}],"hint":"Piensa en el tipo de tejido que compone la pared del esófago y de las arterias.","question":"Usted atiende a un paciente con dolor torácico opresivo intermitente que mejora con el uso de nitroglicerina sublingual. El ECG y las troponinas son normales. ¿Por qué la mejoría con nitratos NO confirma un origen cardíaco?"},{"answerOptions":[{"isCorrect":true,"rationale":"Las úlceras lineales, grandes y profundas en un contexto de inmunosupresión avanzada son características de la infección por CMV.","text":"Citomegalovirus (CMV)"},{"isCorrect":false,"rationale":"La candidiasis se manifiesta típicamente como placas blancas adherentes (pseudomembranas), no como úlceras profundas.","text":"Candida albicans"},{"isCorrect":false,"rationale":"El herpes suele causar úlceras múltiples, pequeñas y superficiales conocidas como lesiones \"en sacabocados\".","text":"Herpes Simple tipo 1 (HSV-1)"},{"isCorrect":false,"rationale":"Suele ocurrir en puntos de estrechez anatómica (tercio medio) y no depende tan estrictamente del conteo de CD4.","text":"Esofagitis medicamentosa"}],"hint":"Fíjate en la descripción geométrica de las úlceras (lineales vs. sacabocados).","question":"Un paciente con VIH y recuento de CD4 de 45 células/μL acude por odinofagia severa. La endoscopia revela úlceras grandes, únicas y lineales en el esófago distal. ¿Cuál es el agente etiológico más probable?"},{"answerOptions":[{"isCorrect":false,"rationale":"En el espasmo la relajación del esfínter (IRP) suele ser normal, y el problema son las contracciones prematuras.","text":"Espasmo esofágico distal"},{"isCorrect":false,"rationale":"Este trastorno presenta contracciones de muy alta energía (DCI elevada) pero conserva la peristalsis y usualmente el esfínter relaja bien.","text":"Esófago en cascanueces (Jackhammer)"},{"isCorrect":true,"rationale":"La combinación de una relajación incompleta del esfínter (IRP elevada) y la falta de ondas peristálticas define a la acalasia según Chicago v4.0.","text":"Acalasia"},{"isCorrect":false,"rationale":"Aunque tiene IRP elevada, la EGJOO mantiene cierta peristalsis preservada, a diferencia de la acalasia donde es nula.","text":"Obstrucción de la salida del flujo (EGJOO)"}],"hint":"Recuerda los dos criterios obligatorios: el esfínter que no abre y el cuerpo que no empuja.","question":"En la evaluación manométrica de un paciente con sospecha de trastorno motor, se encuentra una IRP (Integrated Relaxation Pressure) de 22 mmHg (normal < 15) y un 100% de aperistalsis en el cuerpo esofágico. ¿Qué diagnóstico confirma este hallazgo?"},{"answerOptions":[{"isCorrect":true,"rationale":"Es la causa más común de impactación alimentaria en hombres jóvenes con antecedentes de atopia (alergias, asma).","text":"Esofagitis eosinofílica"},{"isCorrect":false,"rationale":"Afecta principalmente a ancianos y suele causar regurgitación nasal y tos, no impactación aguda distal.","text":"Divertículo de Zenker"},{"isCorrect":false,"rationale":"Aunque causa impactación, es extremadamente raro en pacientes tan jóvenes y sin factores de riesgo como tabaco o alcohol.","text":"Carcinoma epidermoide"},{"isCorrect":false,"rationale":"Sin el antecedente de ingesta accidental o voluntaria de químicos, no hay base para sospechar esta lesión aguda.","text":"Esofagitis por cáusticos"}],"hint":"Asocia la edad del paciente y sus antecedentes alérgicos.","question":"Un varón de 25 años con antecedentes de asma y rinitis alérgica es traído a urgencias tras presentar impactación de un trozo de carne en el esófago. Refiere episodios previos de disfagia intermitente. ¿Cuál es el diagnóstico más probable?"},{"answerOptions":[{"isCorrect":false,"rationale":"La leche puede calmar momentáneamente, pero las grasas y proteínas que contiene pueden estimular la secreción de ácido y relajar el EEI.","text":"Tomar un vaso de leche fría antes de dormir"},{"isCorrect":false,"rationale":"Se recomienda el decúbito lateral izquierdo para mantener la unión gastroesofágica por encima del nivel del reservorio gástrico.","text":"Dormir en decúbito lateral derecho"},{"isCorrect":true,"rationale":"La reducción del IMC disminuye la presión intraabdominal y mejora significativamente la competencia de la unión gastroesofágica.","text":"Bajar de peso en caso de obesidad o sobrepeso"},{"isCorrect":false,"rationale":"El gluten no tiene una relación directa con el mecanismo de reflujo ácido a menos que exista enfermedad celíaca asociada.","text":"Eliminar por completo el consumo de gluten"}],"hint":"Piensa en el factor físico que aumenta la presión sobre el estómago.","question":"Se le solicita dar recomendaciones higiénico-dietéticas a un paciente con ERGE. ¿Cuál de las siguientes medidas cuenta con la mayor evidencia clínica para reducir los síntomas?"},{"answerOptions":[{"isCorrect":false,"rationale":"El protocolo de Sídney es para gastritis; el Barrett se busca en el esófago, por encima de la unión gastroesofágica.","text":"Mucosa gástrica del cardias; protocolo de Sídney"},{"isCorrect":false,"rationale":"El Barrett ocurre en el esófago distal; el cepillado es menos preciso que la biopsia de tejido para confirmar metaplasia intestinal.","text":"Tercio medio esofágico; técnica de cepillado"},{"isCorrect":true,"rationale":"Se deben tomar biopsias de los 4 cuadrantes cada 2 cm del segmento afectado para no pasar por alto áreas de displasia parcheada.","text":"Mucosa de aspecto rosado-salmón por arriba de la unión escamocolumnar; protocolo de Seattle"},{"isCorrect":false,"rationale":"Las erosiones sugieren esofagitis activa, pero el Barrett se diagnostica en áreas de metaplasia, a menudo tras curar la inflamación aguda.","text":"Zonas con erosiones lineales; clasificación de Los Ángeles"}],"hint":"Es un protocolo que lleva el nombre de una ciudad lluviosa de EE. UU.","question":"Usted evalúa a un paciente con sospecha de Esófago de Barrett. ¿De qué región anatómica debe tomarse la biopsia para confirmar el diagnóstico y qué protocolo de muestreo se recomienda?"},{"answerOptions":[{"isCorrect":false,"rationale":"Incluso sin síntomas orales puede haber daño esofágico severo, y tanto ácidos como álcalis requieren evaluación endoscópica.","text":"Solo si hay síntomas; contraindicada en ingesta de ácidos"},{"isCorrect":false,"rationale":"Realizarla muy pronto puede subestimar el daño total que sigue evolucionando en las primeras horas tras el contacto.","text":"Inmediatamente (primera hora); contraindicada en niños"},{"isCorrect":false,"rationale":"A los 7 días la pared esofágica está en su fase más débil (fase de granulación), lo que aumenta críticamente el riesgo de perforación por el endoscopio.","text":"A los 7 días; contraindicada si hubo vómito"},{"isCorrect":true,"rationale":"Es el tiempo óptimo para ver el daño real sin que la pared esté todavía demasiado debilitada; la perforación es una contraindicación absoluta.","text":"Entre 12 y 24 horas; contraindicada si hay signos de perforación"}],"hint":"Se debe esperar a que la lesión se estabilice pero antes de que la cicatrización debilite la pared.","question":"En el caso de una ingesta de cáusticos, ¿cuál es el tiempo ideal para realizar la endoscopia evaluativa inicial y en qué casos está contraindicada?"},{"answerOptions":[{"isCorrect":false,"rationale":"Las varices son consecuencia de la hipertensión portal (cirrosis), no de trastornos motores primarios del esófago.","text":"Prevención de varices esofágicas"},{"isCorrect":true,"rationale":"La estasis crónica de alimentos y la inflamación mantenida aumentan el riesgo de cáncer escamoso, no de adenocarcinoma (el cual se asocia a reflujo).","text":"Riesgo aumentado de carcinoma epidermoide"},{"isCorrect":false,"rationale":"El Zenker es un problema de la faringe/EES, no una complicación a largo plazo de la acalasia distal.","text":"Riesgo de desarrollar divertículo de Zenker"},{"isCorrect":false,"rationale":"La acalasia per se no causa Barrett; esto ocurriría solo si la cirugía antirreflujo asociada a la miotomía falla y hay ERGE severo.","text":"Vigilancia de esófago de Barrett"}],"hint":"La comida estancada por años causa irritación crónica del epitelio plano.","question":"Un paciente con acalasia de 20 años de evolución acude a revisión. Aunque sus síntomas están controlados tras una miotomía de Heller, usted le indica que debe realizarse endoscopias periódicas. ¿Cuál es la razón principal?"},{"answerOptions":[{"isCorrect":false,"rationale":"Aunque causa disfagia a sólidos, se localiza en el esófago superior y se asocia a anemia ferropénica severa.","text":"Membrana de Plummer-Vinson"},{"isCorrect":true,"rationale":"Es la causa clásica de la \"disfagia del steakhouse\", caracterizada por ser intermitente, solo a sólidos y a menudo autolimitada.","text":"Anillo de Schatzki"},{"isCorrect":false,"rationale":"La acalasia presenta disfagia constante y tanto a sólidos como a líquidos desde etapas tempranas.","text":"Acalasia tipo II"},{"isCorrect":false,"rationale":"La disfagia por cáncer es persistente y progresiva, no desaparece completamente entre episodios de forma intermitente.","text":"Cáncer de esófago"}],"hint":"Se le llama \"síndrome del restaurante\" o \"del steakhouse\".","question":"Un paciente refiere que suele tener episodios de disfagia repentina cuando come carne rápido en restaurantes, pero que después de pasar el bocado con mucha agua, el síntoma desaparece por semanas. ¿Cuál es el diagnóstico más probable?"},{"answerOptions":[{"isCorrect":true,"rationale":"El estridor indica edema de glotis o daño en la vía aérea superior, lo cual es una amenaza vital inmediata por encima de la lesión esofágica.","text":"Asegurar la vía aérea (intubación si es necesario)"},{"isCorrect":false,"rationale":"Inducir el vómito expone al esófago a una segunda pasada del cáustico, agravando severamente la quemadura.","text":"Inducir el vómito con jarabe de ipecacuana"},{"isCorrect":false,"rationale":"La dilución está contraindicada porque puede provocar vómito y re-lesión, además de que el daño químico es casi instantáneo.","text":"Administrar leche o agua para diluir el químico"},{"isCorrect":false,"rationale":"El lavado gástrico está estrictamente contraindicado en ingesta de cáusticos por el riesgo de perforación esofágica y gástrica.","text":"Realizar lavado gástrico para extraer el remanente"}],"hint":"El estridor es un signo de obstrucción inminente de la respiración.","question":"Se presenta a urgencias un paciente que ingirió una sustancia desconocida. Presenta salivación excesiva, estridor laríngeo y dificultad respiratoria. ¿Cuál es la prioridad absoluta en su manejo?"},{"answerOptions":[{"isCorrect":false,"rationale":"El esofagograma evalúa la anatomía pero no tiene la sensibilidad para detectar episodios de reflujo no ácido.","text":"Esofagograma con bario"},{"isCorrect":false,"rationale":"Aumentar la dosis más allá de la optimizada no suele aportar beneficios y aumenta el riesgo de efectos secundarios.","text":"Aumentar a triple dosis de IBP"},{"isCorrect":true,"rationale":"La impedancia permite detectar reflujos débilmente ácidos o alcalinos que no son detectados por la pHmetría convencional.","text":"Impedanciometría-pH de 24 horas"},{"isCorrect":false,"rationale":"Antes de operar un caso refractario, se debe confirmar que los síntomas realmente se deben a reflujo (ácido o no) y no a pirosis funcional.","text":"Cirugía de funduplicatura inmediata"}],"hint":"Busca el estudio que mide el movimiento de líquidos independientemente de su pH.","question":"Un paciente con ERGE confirmado por pHmetría no mejora a pesar de dosis dobles de IBP. ¿Cuál es el siguiente paso lógico para descartar causas no ácidas de sus síntomas?"},{"answerOptions":[{"isCorrect":false,"rationale":"Esta es la localización y asociación típica del carcinoma epidermoide (escamoso), no del adenocarcinoma.","text":"Tercio medio; Tabaquismo y Alcohol"},{"isCorrect":false,"rationale":"El Zenker puede asociarse a cáncer escamoso por irritación crónica, pero no es la cuna del adenocarcinoma distal.","text":"Unión faringoesofágica; Divertículo de Zenker"},{"isCorrect":false,"rationale":"Las membranas esofágicas superiores aumentan el riesgo de carcinoma epidermoide, no de adenocarcinoma.","text":"Tercio superior; Síndrome de Plummer-Vinson"},{"isCorrect":true,"rationale":"El adenocarcinoma surge de la metaplasia intestinal causada por el reflujo gastroesofágico crónico en la unión gastroesofágica.","text":"Tercio distal; Esófago de Barrett"}],"hint":"Piensa en dónde termina el esófago y qué lo quema constantemente.","question":"¿Cuál es la localización más frecuente del Adenocarcinoma de esófago y a qué condición predisponente se asocia?"},{"answerOptions":[{"isCorrect":true,"rationale":"En la tipo II, el fondo gástrico se hernia al lado del esófago; su posición anatómica favorece la rotación y el compromiso vascular.","text":"Tipo II (Paraesofágica)"},{"isCorrect":false,"rationale":"Es la más común y se asocia a ERGE, pero rara vez se complica con estrangulación o vólvulo.","text":"Tipo I (Por deslizamiento)"},{"isCorrect":false,"rationale":"Este término no existe clínicamente; las hernias hiatales son siempre una alteración anatómica de la barrera antirreflujo.","text":"Hernia de hiato fisiológica"},{"isCorrect":false,"rationale":"Aunque grave, se refiere a una rotura diafragmática por trauma, no a la clasificación estándar de hernias hiatales.","text":"Hernia post-traumática"}],"hint":"Es la hernia donde el estómago se pone \"al lado\" del esófago en lugar de subir con él.","question":"En el contexto de una hernia hiatal, ¿cuál es el tipo que presenta el mayor riesgo de vólvulo gástrico y estrangulación, considerándose una indicación quirúrgica incluso si es asintomática en pacientes jóvenes?"},{"answerOptions":[{"isCorrect":false,"rationale":"Aunque causa dolor, la relación temporal con la ingesta de un fármaco específico y la localización media sugieren un daño químico directo.","text":"ERGE erosiva; tercio distal"},{"isCorrect":false,"rationale":"A menos que el paciente sea inmunocomprometido, la doxiciclina no causa candidiasis por sí misma, sino daño cáustico local.","text":"Candidiasis esofágica; placas difusas"},{"isCorrect":false,"rationale":"La acalasia causa disfagia (dificultad), pero no odinofagia (dolor) aguda relacionada con la toma de medicamentos.","text":"Acalasia incipiente; esfínter hipertónico"},{"isCorrect":true,"rationale":"Las pastillas suelen quedar retenidas en los puntos de estrechez anatómica como la compresión aórtica, causando úlceras por contacto.","text":"Esofagitis medicamentosa; tercio medio"}],"hint":"Ciertos antibióticos son muy irritantes si se quedan pegados a la mucosa.","question":"Un paciente presenta odinofagia (dolor al tragar) persistente tras haber tomado tabletas de doxiciclina con muy poca agua antes de acostarse. ¿Cuál es el diagnóstico más probable y el sitio de lesión típico?"}];
+        let currentIndex = 0;
+        let mode = 'quiz';
+        let state = quizData.map(() => ({ selectedIndex: null, hintVisible: false }));
+
+        function getStats() {
+            const answered = state.filter((s) => s.selectedIndex !== null).length;
+            const correct = state.filter((s, i) => s.selectedIndex !== null && quizData[i].answerOptions[s.selectedIndex].isCorrect).length;
+            const wrong = state.filter((s, i) => s.selectedIndex !== null && !quizData[i].answerOptions[s.selectedIndex].isCorrect).length;
+            const skipped = quizData.length - answered;
+            const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+            return { answered, correct, wrong, skipped, accuracy };
+        }
+
+        function shuffleAnswers() {
+            quizData.forEach((q) => {
+                for (let i = q.answerOptions.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [q.answerOptions[i], q.answerOptions[j]] = [q.answerOptions[j], q.answerOptions[i]];
+                }
+            });
+        }
+
+        function shuffleQuestions() {
+            for (let i = quizData.length - 1; i > 0; i -= 1) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [quizData[i], quizData[j]] = [quizData[j], quizData[i]];
+            }
+        }
+
+        function resetState() {
+            state = quizData.map(() => ({ selectedIndex: null, hintVisible: false }));
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIndex];
+            const s = state[currentIndex];
+            const content = document.getElementById('quiz-content');
+            const results = document.getElementById('results-content');
+            const hintBox = document.getElementById('hint-box');
+            const nav = document.querySelector('.navigation');
+            const nextBtn = document.getElementById('next-btn');
+            const prevBtn = document.getElementById('prev-btn');
+
+            let optionsHtml = '';
+            const correctIndex = q.answerOptions.findIndex((o) => o.isCorrect);
+            const selectedCorrect = s.selectedIndex !== null && q.answerOptions[s.selectedIndex].isCorrect;
+            q.answerOptions.forEach((opt, idx) => {
+                const isSelected = s.selectedIndex === idx;
+                const statusClass = isSelected ? (opt.isCorrect ? 'correct' : 'incorrect') : '';
+                const selectedClass = isSelected ? 'selected' : '';
+                const revealCorrect = (s.selectedIndex !== null && !selectedCorrect && opt.isCorrect) || (mode === 'review' && opt.isCorrect);
+                const revealClass = revealCorrect ? 'revealed-correct' : '';
+
+                optionsHtml += `
+                    <li class="option-item ${selectedClass} ${statusClass} ${revealClass}" onclick="selectOption(${idx})">
+                        <div class="option-label">
+                            <span>${String.fromCharCode(65 + idx)}. ${opt.text}</span>
+                        </div>
+                        <div class="feedback-state">
+                            ${opt.isCorrect ? '✓ Right answer' : '✕ Not quite'}
+                        </div>
+                        ${opt.rationale ? '<div class="rationale">' + opt.rationale + '</div>' : ''}
+                    </li>
+                `;
+            });
+
+            const stats = getStats();
+
+            content.innerHTML = `
+                <div class="progress-container">
+                    <div class="progress-text">${currentIndex + 1} / ${quizData.length}</div>
+                    <div class="status-bar">
+                        <div class="status-item status-correct">
+                            <span>✓</span>
+                            <span>${stats.correct}</span>
+                        </div>
+                        <div class="status-item status-wrong">
+                            <span>✕</span>
+                            <span>${stats.wrong}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="question-text">${q.question}</div>
+                <ul class="options-list">
+                    ${optionsHtml}
+                </ul>
+            `;
+
+            // Update Hint Box
+            const hintText = document.getElementById('hint-text');
+            hintText.innerText = q.hint || 'No hint available for this question.';
+            if (s.hintVisible) {
+                hintBox.classList.add('active');
+            } else {
+                hintBox.classList.remove('active');
+            }
+
+            results.classList.add('hidden');
+            content.classList.remove('hidden');
+            hintBox.classList.remove('hidden');
+            nav.classList.remove('hidden');
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = false;
+            if (mode === 'review') {
+                nextBtn.innerText = currentIndex === quizData.length - 1 ? 'Back to Results' : 'Next';
+            } else {
+                nextBtn.innerText = currentIndex === quizData.length - 1 ? 'Finish' : 'Next';
+            }
+            document.getElementById('hint-icon-arrow').innerText = s.hintVisible ? '▲' : '▼';
+        }
+
+        function selectOption(idx) {
+            if (mode !== 'quiz') return;
+            if (state[currentIndex].selectedIndex !== null) return; // Prevent re-selection
+            state[currentIndex].selectedIndex = idx;
+            renderQuestion();
+        }
+
+        function toggleHint() {
+            if (mode === 'results') return;
+            state[currentIndex].hintVisible = !state[currentIndex].hintVisible;
+            renderQuestion();
+        }
+
+        function renderResults() {
+            const stats = getStats();
+            const content = document.getElementById('quiz-content');
+            const results = document.getElementById('results-content');
+            const hintBox = document.getElementById('hint-box');
+            const nav = document.querySelector('.navigation');
+
+            const score = `${stats.correct} / ${quizData.length}`;
+
+            results.innerHTML = `
+                <div class="results-screen">
+                    <div>
+                        <h1 class="results-title">You did it! Quiz Complete.</h1>
+                        <p class="results-subtitle">Review your score or take another run.</p>
+                    </div>
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <div class="result-label">Score</div>
+                            <div class="result-value">${score}</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-label">Accuracy</div>
+                            <div class="result-value">${stats.accuracy}%</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-metrics">
+                                <div>Right <strong>${stats.correct}</strong></div>
+                                <div>Wrong <strong>${stats.wrong}</strong></div>
+                                <div>Skipped <strong>${stats.skipped}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="results-actions">
+                        <button id="review-btn" class="btn btn-ghost">Review Quiz</button>
+                        <button id="retake-btn" class="btn btn-next">Retake Quiz</button>
+                    </div>
+                </div>
+            `;
+
+            content.classList.add('hidden');
+            results.classList.remove('hidden');
+            hintBox.classList.add('hidden');
+            nav.classList.add('hidden');
+
+            document.getElementById('review-btn').onclick = () => {
+                mode = 'review';
+                currentIndex = 0;
+                renderQuestion();
+            };
+
+            document.getElementById('retake-btn').onclick = () => {
+                mode = 'quiz';
+                currentIndex = 0;
+                shuffleQuestions();
+                shuffleAnswers();
+                resetState();
+                renderQuestion();
+            };
+        }
+
+        document.getElementById('prev-btn').onclick = () => {
+            if (mode === 'results') return;
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        };
+
+        document.getElementById('next-btn').onclick = () => {
+            if (mode === 'results') return;
+            if (mode === 'review') {
+                if (currentIndex < quizData.length - 1) {
+                    currentIndex++;
+                    renderQuestion();
+                } else {
+                    mode = 'results';
+                    renderResults();
+                }
+                return;
+            }
+            if (currentIndex < quizData.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                mode = 'results';
+                renderResults();
+            }
+        };
+
+        document.getElementById('hint-toggle').onclick = toggleHint;
+
+        renderQuestion();
+    </script>
+</body>
+</html>
